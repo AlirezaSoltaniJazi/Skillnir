@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-11-29
+
 ### Changed
 
 - **Web UI moves to NiceGUI 4.1.** The pages look and work the same; it ships newer Quasar components and uses less memory per open tab.
