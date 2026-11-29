@@ -6,11 +6,11 @@ requires-python = ">=3.14"
 dependencies = [
     "questionary>=2.1.0",
     "pyyaml>=6.0",
-    "nicegui>=3.18.0",
+    "nicegui>=4.1.0",  # GHSA-3j25-8769-7hhq; 4.x drops httpx for httpx2
     # 0.2.160 bundles Claude Code CLI 2.1.283; Opus 5.5 needs CLI >= 2.1.280.
-    "claude-agent-sdk>=0.2.174",
+    "claude-agent-sdk>=0.2.189",
     "cryptography>=50.0.0",  # CVE-2026-69247/69248/69249, GHSA-537c-gmf6-5ccf
-    "pytest-asyncio>=1.4.1",
+    "pytest-asyncio>=1.5.0",
 ]
 
 [project.optional-dependencies]
@@ -18,8 +18,8 @@ dependencies = [
 # runtime dependency above. The floor must match it — the SDK path uses
 # ClaudeAgentOptions(model=..., effort=..., thinking=...), which the old
 # 0.1.x floor predates.
-generate = ["claude-agent-sdk>=0.2.174"]
-dev = ["pytest>=9.1.1", "pytest-asyncio>=1.4.1"]
+generate = ["claude-agent-sdk>=0.2.189"]
+dev = ["pytest>=9.2.0", "pytest-asyncio>=1.5.0"]
 
 [project.scripts]
 skillnir = "skillnir.cli:main"
@@ -29,6 +29,7 @@ skillnir = "skillnir.cli:main"
 # raised 2026-10-25 after a pip-audit of uv.lock). aiohttp, multidict and
 # python-socketio/engineio arrive via nicegui; mcp, pyjwt, anyio via
 # claude-agent-sdk; starlette and python-multipart via fastapi/nicegui/mcp;
+# opentelemetry-api via fastapi and mcp (added 2026-11-29);
 # virtualenv and filelock via pre-commit (dev). These `>=` floors keep each at
 # or above its patched release so a future re-resolve cannot regress below the
 # fix. uv.lock already pins the resolved (possibly higher) versions; the floors
@@ -40,6 +41,7 @@ constraint-dependencies = [
     "filelock>=4.2.1",           # CVE-2026-112907/112913/112940
     "mcp>=2.2.0",                # CVE-2026-52869/52870/59950/59951
     "multidict>=6.9.1",          # CVE-2026-104874
+    "opentelemetry-api>=1.45.2", # CVE-2026-126360
     "pyjwt>=2.15.0",             # CVE-2026-101917/101918/102265/102266 and 11 more
     "python-engineio>=4.13.2",   # CVE-2026-48802, CVE-2026-48809
     "python-multipart>=0.0.31",  # CVE-2026-53540
@@ -51,6 +53,7 @@ constraint-dependencies = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [build-system]
 requires = ["hatchling"]
@@ -59,6 +62,6 @@ build-backend = "hatchling.build"
 [dependency-groups]
 dev = [
     "pre-commit>=4.7.0",
-    "pylint>=4.1.3",
-    "pytest-asyncio>=1.4.1",
+    "pylint>=4.1.4",
+    "pytest-asyncio>=1.5.0",
 ]

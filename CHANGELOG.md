@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Web UI moves to NiceGUI 4.1.** The pages look and work the same; it ships newer Quasar components and uses less memory per open tab.
+- The Claude SDK and the remaining dependencies are updated to their latest releases.
+- CI uses the latest GitHub Actions (`checkout` v7, `setup-python` v7, `github-script` v9), and Dependabot now opens weekly update PRs for Python packages and Actions.
+
+### Security
+
+- **No known vulnerabilities remain in the locked dependencies.** OpenTelemetry (pulled in by the web UI and the MCP library) moves to 1.45.2 to fix CVE-2026-126360, and NiceGUI 4.1 fixes chart data being run as JavaScript (GHSA-3j25-8769-7hhq). Minimum versions are recorded so a future reinstall can't fall back to a vulnerable release.
+- Prettier formatting check updated to v3.10.1.
+
 ## [1.10.0] - 2026-10-25
 
 ### Added

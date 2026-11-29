@@ -288,6 +288,27 @@ uv run pytest -k "test_creates_symlink"  # single test
 - **Mocking**: `unittest.mock.patch` for function-level overrides
 - **CI**: GitHub Actions runs `pytest --tb=short -q` on PRs
 
+## Pull Requests
+
+Every PR gets a **release label** and a **milestone** at creation time (`--label` / `--milestone` on `gh pr create`, or `gh pr edit <n> --add-label ... --milestone ...` afterwards). Discover the current values first — only use labels and milestones that already exist:
+
+```bash
+gh label list --json name,description --limit 100
+gh api "repos/{owner}/{repo}/milestones?state=open" --jq '.[].title'
+```
+
+| Change                                                    | Release label   | Type label                   |
+| --------------------------------------------------------- | --------------- | ---------------------------- |
+| Dependency bumps, security fixes, bug fixes, small tweaks | `release:patch` | `bug` when it fixes a defect |
+| New feature, new skill/scope, new CLI command or page     | `release:minor` | `enhancement`                |
+| Breaking change (CLI, config, skill layout)               | `release:major` | `enhancement`                |
+| Docs-only or CI-only, nothing user-facing                 | none            | `documentation` for docs     |
+
+- **The release label cuts a release on merge.** `bump-version.yml` bumps `pyproject.toml`, promotes CHANGELOG `[Unreleased]`, tags, and publishes a GitHub Release — so the label choice is the version choice. Never add more than one `release:*` label.
+- **Milestone**: the open milestone (currently `v1`). If no milestone is open, attach none and say so in the PR summary.
+- PR title style: `<Type>: <summary>` (`Feat:`, `Patch:`, `Refactor:`, `Chore:`, `docs:`); body follows `.github/pull_request_template.md`.
+- Commits are SSH-signed with the maintainer's personal key; no AI attribution trailers.
+
 ## Security
 
 - **Bandit** scans all source code (`-lll -iii` — low noise)

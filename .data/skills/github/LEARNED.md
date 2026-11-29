@@ -6,6 +6,8 @@
 
 ## Corrections
 
+- 2026-11-29: Never open a PR without labels and a milestone. Run the discovery commands in `references/labels-and-milestones.md` before `gh pr create` and pass the matching existing `--label`s and `--milestone` on create, even when the project docs don't mention it. If the repo has release labels (e.g. `release:patch|minor|major`) that trigger a release on merge, choose one deliberately by change type and say which in the PR summary.
+
 ## Preferences
 
 ## Discovered Conventions
