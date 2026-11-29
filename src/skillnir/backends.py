@@ -60,7 +60,7 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
         cli_command="claude",
         supports_stream_json=True,
         models=(
-            ModelInfo("claude-fable-5-1", "fable", "Claude Fable 5.1", tier=1),
+            ModelInfo("claude-fable-5-2", "fable", "Claude Fable 5.2", tier=1),
             ModelInfo(
                 "claude-opus-5-5", "opus", "Claude Opus 5.5", is_default=True, tier=1
             ),
@@ -73,9 +73,9 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
             ModelInfo("claude-sonnet-4-6", "sonnet-4.6", "Claude Sonnet 4.6", tier=2),
             ModelInfo("claude-haiku-5-5", "haiku", "Claude Haiku 5.5", tier=3),
             ModelInfo("claude-haiku-4-5", "haiku-4.5", "Claude Haiku 4.5", tier=3),
+            ModelInfo("claude-fable-5-1", "fable-5.1", "Claude Fable 5.1", tier=1),
             ModelInfo("claude-fable-5", "fable-5", "Claude Fable 5", tier=1),
             ModelInfo("claude-opus-4-5", "opus-4.5", "Claude Opus 4.5", tier=1),
-            ModelInfo("claude-sonnet-4-5", "sonnet-4.5", "Claude Sonnet 4.5", tier=2),
         ),
         default_model="opus",
         usage_command=None,
@@ -120,6 +120,12 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
             ),
             ModelInfo("kimi-k3-max", "kimi-k3-max", "Kimi K3", tier=2),
             ModelInfo(
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-high",
+                "Gemini 4 Hydrogen",
+                tier=2,
+            ),
+            ModelInfo(
                 "claude-4.6-sonnet-medium",
                 "claude-4.6-sonnet-medium",
                 "Claude 4.6 Sonnet",
@@ -137,6 +143,12 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
                 "claude-4.5-sonnet", "claude-4.5-sonnet", "Claude 4.5 Sonnet", tier=2
             ),
             # Tier 1 — powerful
+            ModelInfo(
+                "claude-fable-5-2-high",
+                "claude-fable-5-2-high",
+                "Claude Fable 5.2 (no ZDR)",
+                tier=1,
+            ),
             ModelInfo(
                 "claude-fable-5-1-high",
                 "claude-fable-5-1-high",
@@ -194,6 +206,15 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
             ),
             ModelInfo("gpt-5.4-xhigh", "gpt-5.4-xhigh", "GPT-5.4 XHigh", tier=1),
             ModelInfo(
+                "gemini-4-carbon-high",
+                "gemini-4-carbon-high",
+                "Gemini 4 Carbon",
+                tier=1,
+            ),
+            ModelInfo(
+                "gemini-4-neon-high", "gemini-4-neon-high", "Gemini 4 Neon", tier=1
+            ),
+            ModelInfo(
                 "gemini-4-argon-high", "gemini-4-argon-high", "Gemini 4 Argon", tier=1
             ),
             ModelInfo("gemini-3.1-pro", "gemini-3.1-pro", "Gemini 3.1 Pro", tier=1),
@@ -239,18 +260,22 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
         cli_command="gemini",
         supports_stream_json=True,
         models=(
-            # IDs per Google's Gemini API model docs (2026-10-25). The gemini CLI
+            # IDs per Google's Gemini API model docs (2026-11-29). The gemini CLI
             # rejects free-tier individual accounts (IneligibleTierError), so they
             # could not be exercised with `gemini -m` on the build machine.
+            # Deprecated IDs that Google silently reroutes to another model
+            # (3.7/3.5 Flash, 2.5 Pro/Flash) are dropped: picking them would not
+            # run the model the picker names.
             ModelInfo("auto", "auto", "Auto (recommended)", is_default=True, tier=2),
+            ModelInfo("gemini-4-carbon", "carbon", "Gemini 4 Carbon", tier=1),
+            ModelInfo("gemini-4-neon", "neon", "Gemini 4 Neon", tier=1),
             ModelInfo("gemini-4-argon", "argon", "Gemini 4 Argon", tier=1),
             ModelInfo(
                 "gemini-3.1-pro-preview", "pro", "Gemini 3.1 Pro Preview", tier=1
             ),
+            ModelInfo("gemini-4-hydrogen", "hydrogen", "Gemini 4 Hydrogen", tier=2),
             ModelInfo("gemini-3.8-flash", "flash", "Gemini 3.8 Flash", tier=2),
-            ModelInfo("gemini-3.7-flash", "3.7-flash", "Gemini 3.7 Flash", tier=2),
             ModelInfo("gemini-3.6-flash", "3.6-flash", "Gemini 3.6 Flash", tier=2),
-            ModelInfo("gemini-3.5-flash", "3.5-flash", "Gemini 3.5 Flash", tier=2),
             ModelInfo(
                 "gemini-3-flash-preview", "3-flash", "Gemini 3 Flash Preview", tier=2
             ),
@@ -263,9 +288,8 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
                 "Gemini 3.1 Flash-Lite",
                 tier=3,
             ),
-            # Gemini 2.5 is "Limited Access" upstream — kept for pinned configs.
-            ModelInfo("gemini-2.5-pro", "2.5-pro", "Gemini 2.5 Pro", tier=1),
-            ModelInfo("gemini-2.5-flash", "2.5-flash", "Gemini 2.5 Flash", tier=2),
+            # 2.5 Flash-Lite is "Limited Access" (existing users) upstream — kept
+            # for pinned configs; 2.5 Pro and 2.5 Flash shut down on 2026-12-01.
             ModelInfo(
                 "gemini-2.5-flash-lite",
                 "2.5-flash-lite",
@@ -291,10 +315,10 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
         supports_stream_json=False,
         models=(
             # IDs match the `model` values listed by `copilot help config`
-            # (Copilot CLI 1.0.88, 2026-09-28) — dotted versions, not dashes.
-            # Models added after 1.0.88 (Opus/Sonnet/Haiku 5.5, GPT-6.x, Gemini 4
-            # Argon) follow the same scheme; GPT-5.5/5.4/5.4 mini/5 mini and
-            # Opus 4.7 were deprecated by GitHub in October 2026.
+            # (Copilot CLI 1.0.117, 2026-11-29) — dotted versions, not dashes.
+            # `auto` is not in that list but is the stored ID of Auto mode
+            # (shown as "Copilot Fusion"). Variant IDs such as
+            # `claude-opus-4.8-fast` are left out.
             # Tier 2 — balanced (default)
             ModelInfo(
                 "claude-sonnet-5.5",
@@ -303,28 +327,39 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
                 is_default=True,
                 tier=2,
             ),
-            ModelInfo("auto", "auto", "Auto", tier=2),
+            ModelInfo("auto", "auto", "Auto (Copilot Fusion)", tier=2),
             ModelInfo("claude-sonnet-5", "claude-sonnet-5", "Claude Sonnet 5", tier=2),
             ModelInfo(
                 "claude-sonnet-4.6", "claude-sonnet-4.6", "Claude Sonnet 4.6", tier=2
             ),
-            ModelInfo("gpt-5.6-terra", "gpt-5.6-terra", "GPT-5.6 Terra", tier=2),
+            ModelInfo("gpt-6.1-terra", "gpt-6.1-terra", "GPT-6.1 Terra", tier=2),
+            ModelInfo("mai-code-2", "mai-code-2", "MAI-Code 2", tier=2),
+            ModelInfo(
+                "gemini-4-hydrogen", "gemini-4-hydrogen", "Gemini 4 Hydrogen", tier=2
+            ),
             ModelInfo("gpt-5.3-codex", "gpt-5.3-codex", "GPT-5.3 Codex", tier=2),
             ModelInfo(
                 "gemini-3.8-flash", "gemini-3.8-flash", "Gemini 3.8 Flash", tier=2
             ),
             ModelInfo("kimi-k3", "kimi-k3", "Kimi K3", tier=2),
+            ModelInfo("grok-4.7", "grok-4.7", "Grok 4.7", tier=2),
             # Tier 1 — powerful
+            ModelInfo(
+                "claude-fable-5.2", "claude-fable-5.2", "Claude Fable 5.2", tier=1
+            ),
             ModelInfo(
                 "claude-fable-5.1", "claude-fable-5.1", "Claude Fable 5.1", tier=1
             ),
             ModelInfo("claude-opus-5.5", "claude-opus-5.5", "Claude Opus 5.5", tier=1),
             ModelInfo("claude-fable-5", "claude-fable-5", "Claude Fable 5", tier=1),
-            ModelInfo("claude-opus-5", "claude-opus-5", "Claude Opus 5", tier=1),
             ModelInfo("claude-opus-4.8", "claude-opus-4.8", "Claude Opus 4.8", tier=1),
+            ModelInfo("gpt-6.2-sol", "gpt-6.2-sol", "GPT-6.2 Sol", tier=1),
+            ModelInfo("gpt-6.2-astra", "gpt-6.2-astra", "GPT-6.2 Astra", tier=1),
             ModelInfo("gpt-6.1-sol", "gpt-6.1-sol", "GPT-6.1 Sol", tier=1),
             ModelInfo("gpt-6-sol", "gpt-6-sol", "GPT-6 Sol", tier=1),
             ModelInfo("gpt-6-astra", "gpt-6-astra", "GPT-6 Astra", tier=1),
+            ModelInfo("gemini-4-carbon", "gemini-4-carbon", "Gemini 4 Carbon", tier=1),
+            ModelInfo("gemini-4-neon", "gemini-4-neon", "Gemini 4 Neon", tier=1),
             ModelInfo("gemini-4-argon", "gemini-4-argon", "Gemini 4 Argon", tier=1),
             ModelInfo("gpt-5.6-sol", "gpt-5.6-sol", "GPT-5.6 Sol", tier=1),
             # Tier 3 — fast / cheap
@@ -336,7 +371,9 @@ BACKENDS: dict[AIBackend, BackendInfo] = {
             ),
             ModelInfo("gpt-6-luna", "gpt-6-luna", "GPT-6 Luna", tier=3),
             ModelInfo("gpt-5.6-luna", "gpt-5.6-luna", "GPT-5.6 Luna", tier=3),
-            ModelInfo("gpt-5.4-nano", "gpt-5.4-nano", "GPT-5.4 Nano", tier=3),
+            ModelInfo(
+                "mai-code-2-flash", "mai-code-2-flash", "MAI-Code 2 Flash", tier=3
+            ),
             ModelInfo(
                 "mai-code-1.1-flash",
                 "mai-code-1.1-flash",

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Claude Fable 5.2.** The `fable` shortcut now selects it; Fable 5.1 stays available as `fable-5.1`.
+- **Gemini 4 Carbon, Neon and Hydrogen** on the Gemini backend (`carbon`, `neon`, `hydrogen`), and on Cursor and Copilot.
+- **More Copilot models:** Claude Fable 5.2, GPT-6.2 Sol and Astra, GPT-6.1 Terra, MAI-Code 2 and 2 Flash, and Grok 4.7.
+
+### Changed
+
+- Copilot's Auto mode is now labelled "Auto (Copilot Fusion)", matching the Copilot CLI.
+- The setup guide now lists the correct Node.js versions: 22+ for Claude Code and 20+ for Gemini CLI.
+
+### Removed
+
+- **Claude Sonnet 4.5.** Anthropic retires it on November 30, 2026.
+- **Gemini 2.5 Pro, 2.5 Flash, 3.7 Flash and 3.5 Flash.** Google now sends requests for these to a different model (2.5 Pro and 2.5 Flash from December 1, 2026), so choosing one would not run the model you picked.
+- **Copilot: Claude Opus 5, GPT-5.6 Terra and GPT-5.4 Nano**, which the Copilot CLI no longer offers.
+
+If you had one of the removed models selected, Skillnir switches to that backend's default model.
+
 ## [1.10.1] - 2026-11-29
 
 ### Changed

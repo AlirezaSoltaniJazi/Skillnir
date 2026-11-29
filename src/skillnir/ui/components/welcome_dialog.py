@@ -8,7 +8,7 @@ _CLI_SETUP_INFO: tuple[dict, ...] = (
         'install_alt': 'brew install --cask claude-code',
         'login': 'claude login',
         'verify': 'claude --version',
-        'notes': 'Requires Node.js 18+. macOS users can also install via Homebrew (cask).',
+        'notes': 'Requires Node.js 22+. macOS users can also install via Homebrew (cask).',
     },
     {
         'name': 'Cursor Agent',
@@ -30,7 +30,7 @@ _CLI_SETUP_INFO: tuple[dict, ...] = (
         'login': 'gemini',
         'verify': 'gemini --version',
         'notes': (
-            'Requires Node.js 18+ and a Google AI account. '
+            'Requires Node.js 20+ and a Google AI account. '
             'Sign in via the in-app prompt the first time you run "gemini". '
             'Free "Gemini Code Assist for individuals" accounts are no longer '
             'accepted by the CLI — use an API key or a paid/Workspace account.'
