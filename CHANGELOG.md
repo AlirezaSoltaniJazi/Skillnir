@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-11-29
+
 ### Added
 
 - **Claude Fable 5.2.** The `fable` shortcut now selects it; Fable 5.1 stays available as `fable-5.1`.
