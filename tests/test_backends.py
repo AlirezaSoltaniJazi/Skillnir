@@ -335,12 +335,13 @@ class TestResolveModelId:
     def test_fable_alias_resolves_to_id(self):
         # The unversioned "fable" alias tracks the newest Fable, like opus/sonnet.
         result = resolve_model_id(AIBackend.CLAUDE, "fable")
-        assert result == "claude-fable-5-1"
+        assert result == "claude-fable-5-2"
 
-    def test_prior_fable_alias_still_resolves(self):
-        # Fable 5 stays selectable under its own alias after 5.1 took "fable".
-        result = resolve_model_id(AIBackend.CLAUDE, "fable-5")
-        assert result == "claude-fable-5"
+    def test_prior_fable_aliases_still_resolve(self):
+        # Fable 5.1 and 5 stay selectable under their own aliases after 5.2 took
+        # "fable".
+        assert resolve_model_id(AIBackend.CLAUDE, "fable-5.1") == "claude-fable-5-1"
+        assert resolve_model_id(AIBackend.CLAUDE, "fable-5") == "claude-fable-5"
 
     def test_default_opus_alias_resolves_to_latest(self):
         # The "opus" alias is Claude's default_model; it must point at the flagship.
@@ -382,8 +383,14 @@ class TestClaudeModelCatalog:
     def test_retired_models_are_not_offered(self):
         # Retired upstream (Opus 4 / Sonnet 4 on 2026-06-15, Opus 4.1 on 2026-08-05):
         # requests to them fail, so the picker must not offer them.
+        # Sonnet 4.5 retires 2026-11-30.
         ids = {m.id for m in BACKENDS[AIBackend.CLAUDE].models}
-        assert not ids & {"claude-opus-4-0", "claude-opus-4-1", "claude-sonnet-4-0"}
+        assert not ids & {
+            "claude-opus-4-0",
+            "claude-opus-4-1",
+            "claude-sonnet-4-0",
+            "claude-sonnet-4-5",
+        }
 
     def test_aliases_are_unique(self):
         aliases = [m.alias for m in BACKENDS[AIBackend.CLAUDE].models]
@@ -405,8 +412,21 @@ class TestThirdPartyModelCatalog:
     def test_gemini_family_aliases_track_newest(self):
         assert resolve_model_id(AIBackend.GEMINI, "pro") == "gemini-3.1-pro-preview"
         assert resolve_model_id(AIBackend.GEMINI, "flash") == "gemini-3.8-flash"
-        assert resolve_model_id(AIBackend.GEMINI, "2.5-pro") == "gemini-2.5-pro"
         assert resolve_model_id(AIBackend.GEMINI, "argon") == "gemini-4-argon"
+        assert resolve_model_id(AIBackend.GEMINI, "carbon") == "gemini-4-carbon"
+        assert resolve_model_id(AIBackend.GEMINI, "neon") == "gemini-4-neon"
+        assert resolve_model_id(AIBackend.GEMINI, "hydrogen") == "gemini-4-hydrogen"
+
+    def test_gemini_rerouted_models_are_not_offered(self):
+        # Google reroutes these deprecated IDs to a different model (2.5 Pro/Flash
+        # shut down 2026-12-01), so the picker would name a model that never runs.
+        ids = {m.id for m in BACKENDS[AIBackend.GEMINI].models}
+        assert not ids & {
+            "gemini-2.5-pro",
+            "gemini-2.5-flash",
+            "gemini-3.7-flash",
+            "gemini-3.5-flash",
+        }
 
     def test_copilot_ids_use_dotted_versions(self):
         # Copilot CLI model IDs are "claude-opus-4.8", not "claude-opus-4-8".
@@ -784,7 +804,7 @@ class TestSdkModelKwargs:
         from skillnir.backends import build_claude_sdk_kwargs
 
         assert build_claude_sdk_kwargs(AppConfig(model="fable"))["model"] == (
-            "claude-fable-5-1"
+            "claude-fable-5-2"
         )
 
     def test_full_id_passes_through_untouched(self):
