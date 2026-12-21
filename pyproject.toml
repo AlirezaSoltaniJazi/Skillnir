@@ -6,10 +6,15 @@ requires-python = ">=3.14"
 dependencies = [
     "questionary>=2.1.0",
     "pyyaml>=6.0",
-    "nicegui>=4.1.0",  # GHSA-3j25-8769-7hhq; 4.x drops httpx for httpx2
+    # 4.1: GHSA-3j25-8769-7hhq; 4.x drops httpx for httpx2. 4.2: GHSA-v8r2-w4jh-4x2g
+    # (replaces orjson, which has no patched release, with meteorjson) and
+    # GHSA-78p7-qr38-4v6c.
+    "nicegui>=4.2.0",
     # 0.2.160 bundles Claude Code CLI 2.1.283; Opus 5.5 needs CLI >= 2.1.280.
     "claude-agent-sdk>=0.2.189",
-    "cryptography>=50.0.0",  # CVE-2026-69247/69248/69249, GHSA-537c-gmf6-5ccf
+    # 50.0.0: CVE-2026-69247/69248/69249, GHSA-537c-gmf6-5ccf. Not 51.0.0: its
+    # Fernet rejects keys and tokens that 50.x accepted (fixed in 51.0.1).
+    "cryptography>=51.0.1",
     "pytest-asyncio>=1.5.0",
 ]
 

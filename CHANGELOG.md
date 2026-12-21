@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The web UI no longer depends on `orjson`.** `orjson` 3.13.0 has four open advisories and no fixed release (PYSEC-2026-4403 to 4406), and NiceGUI parsed every message from the browser with it (GHSA-v8r2-w4jh-4x2g). NiceGUI 4.2 replaces it with the patched fork `meteorjson`, and also stops media elements leaving a route behind on each page load (GHSA-78p7-qr38-4v6c). NiceGUI 4.2 is now the minimum version.
+
+### Changed
+
+- `cryptography` moves from 50.0.2 to 51.0.1, which is now the minimum version. 51.0.0 is skipped on purpose: its Fernet rejected some keys and tokens that earlier releases accepted, and Skillnir uses Fernet to store notification credentials.
+
+### Fixed
+
+- `uv.lock` now carries the same Skillnir version as `pyproject.toml`. The release workflow bumped the version in `pyproject.toml` only, so `uv lock --check` failed on `main` after every release. The workflow now re-locks and commits `uv.lock` with the bump.
+
 ## [1.11.0] - 2026-11-29
 
 ### Added

@@ -2,8 +2,8 @@ name: Bump Version & Release
 
 # Two ways to cut a release:
 #   1. Label a PR `release:patch|minor|major` and merge it — the label picks the
-#      bump; on merge this workflow bumps pyproject.toml, promotes the CHANGELOG
-#      [Unreleased] section, tags, and creates a GitHub Release.
+#      bump; on merge this workflow bumps pyproject.toml and uv.lock, promotes
+#      the CHANGELOG [Unreleased] section, tags, and creates a GitHub Release.
 #   2. Run it manually (Actions → Bump Version & Release → Run workflow) and
 #      choose the bump.
 # In both cases the GitHub Release notes come from the promoted CHANGELOG section.
@@ -57,6 +57,14 @@ jobs:
                   ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref || github.ref_name }}
                   fetch-depth: 0
 
+            # uv.lock records the project's own version, so the bump has to
+            # re-lock; that needs Python and uv.
+            - name: Setup Python
+              uses: ./.github/actions/setup-python
+
+            - name: Install uv
+              run: pip install uv
+
             - name: Resolve release parameters
               id: params
               env:
@@ -103,6 +111,15 @@ jobs:
                   echo "Updated pyproject.toml:"
                   grep '^version' pyproject.toml
 
+            - name: Update uv.lock
+              run: |
+                  # Keeps every locked dependency where it is; only the project's
+                  # own version entry changes. Without this, `uv lock --check`
+                  # fails on main after every release.
+                  uv lock
+                  echo "Updated uv.lock:"
+                  grep -A1 '^name = "skillnir"$' uv.lock
+
             - name: Roll changelog Unreleased section
               run: |
                   VERSION="${{ steps.next.outputs.version }}"
@@ -120,7 +137,7 @@ jobs:
               run: |
                   git config user.name "github-actions[bot]"
                   git config user.email "github-actions[bot]@users.noreply.github.com"
-                  git add pyproject.toml CHANGELOG.md
+                  git add pyproject.toml uv.lock CHANGELOG.md
                   git commit -m "chore: bump version to ${{ steps.next.outputs.version }}"
                   git push origin "HEAD:${{ env.TARGET_BRANCH }}"
 
