@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-21
+
 ### Security
 
 - **The web UI no longer depends on `orjson`.** `orjson` 3.13.0 has four open advisories and no fixed release (PYSEC-2026-4403 to 4406), and NiceGUI parsed every message from the browser with it (GHSA-v8r2-w4jh-4x2g). NiceGUI 4.2 replaces it with the patched fork `meteorjson`, and also stops media elements leaving a route behind on each page load (GHSA-78p7-qr38-4v6c). NiceGUI 4.2 is now the minimum version.
