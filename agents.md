@@ -304,7 +304,7 @@ gh api "repos/{owner}/{repo}/milestones?state=open" --jq '.[].title'
 | Breaking change (CLI, config, skill layout)               | `release:major` | `enhancement`                |
 | Docs-only or CI-only, nothing user-facing                 | none            | `documentation` for docs     |
 
-- **The release label cuts a release on merge.** `bump-version.yml` bumps `pyproject.toml`, promotes CHANGELOG `[Unreleased]`, tags, and publishes a GitHub Release — so the label choice is the version choice. Never add more than one `release:*` label.
+- **The release label cuts a release on merge.** `bump-version.yml` bumps `pyproject.toml` and `uv.lock`, promotes CHANGELOG `[Unreleased]`, tags, and publishes a GitHub Release — so the label choice is the version choice. Never add more than one `release:*` label.
 - **Milestone**: the open milestone (currently `v1`). If no milestone is open, attach none and say so in the PR summary.
 - PR title style: `<Type>: <summary>` (`Feat:`, `Patch:`, `Refactor:`, `Chore:`, `docs:`); body follows `.github/pull_request_template.md`.
 - Commits are SSH-signed with the maintainer's personal key; no AI attribution trailers.
